@@ -113,6 +113,7 @@ export interface CommunityConfig {
     muted_rooms_filter_allowed_users?: string[];
     muted_rooms_filter_denied_users?: string[];
     muted_rooms_filter_use_power_levels?: boolean;
+    known_message_types?: string[]; // empty to disable
 }
 
 export interface LocalAIScannerConfigEntry {
@@ -127,7 +128,7 @@ export interface ConfigDescription {
 }
 
 export function toArray(val: string): string[] {
-    return val.split(",").map(s => s.trim());
+    return val.split(",").map(s => s.trim()).filter(s => s.length > 0);
 }
 
 function toPatternArray(val: string): string[] {
@@ -271,6 +272,11 @@ export const ConfigDescriptions: Record<string /* user-friendly name */, ConfigD
     "untrusted_media_types": {
         property: "untrusted_media_filter_media_types",
         description: "The event and message types to consider spam if the sender is not trusted. Multiple types can be specified by separating them with commas. Trust uses a deny-wins model, where the first trust source to deny a user will cause them to be untrusted. If no trust sources deny the user, then the first to allow them will cause them to be trusted. This filter assumes no trust by default (and therefore denies after all trust sources are consulted).",
+        transformFn: toArray,
+    },
+    "known_message_types": {
+        property: "known_message_types",
+        description: "The message types (`msgtype`) allowed in `m.room.message` events. Messages with any other message type are considered spam. Redacted messages are not affected. Multiple types can be specified by separating them with commas. Set to an empty value to allow all message types. Example: `m.text,m.emote,m.notice,m.image,m.video,m.audio,m.file,m.location`",
         transformFn: toArray,
     },
     "max_inline_emoji_height_pixels": {
