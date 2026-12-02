@@ -15,7 +15,8 @@
   "type": "commonjs",
   "main": "lib/index.js",
   "scripts": {
-    "start": "npx tsx src/index.ts"
+    "start": "npx tsx src/index.ts",
+    "typecheck": "tsc --noEmit -p ."
   },
   "devDependencies": {
     "@types/escape-html": "^1.0.4",
