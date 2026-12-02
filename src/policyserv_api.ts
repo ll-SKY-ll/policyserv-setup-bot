@@ -83,6 +83,9 @@ export interface CommunityConfig {
     untrusted_media_filter_denied_user_globs?: string[];
     density_filter_max_density?: number; // float, positive to enable
     density_filter_min_trigger_length?: number; // whole number, positive to enable
+    repetition_filter_max_repetitions?: number; // whole number, positive to enable
+    repetition_filter_min_pattern_length?: number; // whole number
+    repetition_filter_min_coverage?: number; // float, 0.0-1.0
     trim_length_filter_max_difference?: number; // float, positive to enable
     length_filter_max_length?: number; // whole number, positive to enable
     user_id_length_filter_max_length?: number; // whole number, positive to enable
@@ -312,6 +315,21 @@ export const ConfigDescriptions: Record<string /* user-friendly name */, ConfigD
     "min_length_for_density": {
         property: "density_filter_min_trigger_length",
         description: "The minimum length a message must be before the max_density value applies.",
+        transformFn: toNumber,
+    },
+    "max_repetitions": {
+        property: "repetition_filter_max_repetitions",
+        description: "The maximum number of times the same pattern may repeat in a message before it is considered flooding. Checks the plain text, the HTML text and edits. Whitespace and punctuation are ignored. Set to -1 or 0 to disable.",
+        transformFn: toNumber,
+    },
+    "min_repetition_pattern_length": {
+        property: "repetition_filter_min_pattern_length",
+        description: "The length, in characters, of a pattern counted by the `max_repetitions` filter. Shorter words repeated back to back still count once their copies add up to this length. Lower values catch shorter repeated words, but trigger more easily on normal messages.",
+        transformFn: toNumber,
+    },
+    "min_repetition_coverage": {
+        property: "repetition_filter_min_coverage",
+        description: "How much of a message (0.0 to 1.0) must consist of over-repeated patterns before the `max_repetitions` filter flags it. Keeps long normal messages, like pasted logs, from triggering it. Example: `0.8`",
         transformFn: toNumber,
     },
     "max_trim_difference": {
